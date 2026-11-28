@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Redis\Connections\PhpRedisConnection;
 use Illuminate\Redis\Connections\PredisConnection;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -35,15 +36,26 @@ count = redis.call('INCR', KEYS[1])
 if count == 1 or ttl < 0 then redis.call('EXPIRE', KEYS[1], 60); ttl=60 end
 return {1, tonumber(ARGV[1])-count, math.max(ttl,1)}
 LUA;
-            $connection = $store->connection();
-            $redisKey = $store->getPrefix().$key;
-            if ($connection instanceof PhpRedisConnection) {
-                [$allowed, $remaining, $retry] = $connection->eval($lua, 1, $redisKey, $limit);
-            } elseif ($connection instanceof PredisConnection) {
-                [$allowed, $remaining, $retry] = $connection->command('eval', [$lua, 1, $redisKey, $limit]);
-            } else {
-                abort(503, 'Unsupported quota connection.');
+            try {
+                $connection = $store->connection();
+                $redisKey = $store->getPrefix().$key;
+                if ($connection instanceof PhpRedisConnection) {
+                    $result = $connection->eval($lua, 1, $redisKey, $limit);
+                } elseif ($connection instanceof PredisConnection) {
+                    $result = $connection->command('eval', [$lua, 1, $redisKey, $limit]);
+                } else {
+                    $result = null;
+                }
+            } catch (\Throwable $error) {
+                Log::warning('Tenant quota service unavailable', ['exception_type' => $error::class]);
+                abort(503, 'Quota service unavailable.');
             }
+            abort_unless(is_array($result) && count($result) === 3
+                && isset($result[0], $result[1], $result[2])
+                && in_array($result[0], [0, 1], true)
+                && is_int($result[1]) && $result[1] >= 0 && $result[1] <= $limit
+                && is_int($result[2]) && $result[2] > 0, 503, 'Quota service unavailable.');
+            [$allowed, $remaining, $retry] = $result;
         } else {
             // Local/testing stores: serialize admission, never hold the lock across a controller.
             try {
