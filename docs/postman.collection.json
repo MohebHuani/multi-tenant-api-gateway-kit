@@ -1,0 +1,91 @@
+{
+  "info": {
+    "name": "Tenant-scoped Laravel API infrastructure",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Use disposable local fixtures. Set sensitive values in a local environment only. For webhook examples sign the exact substituted body with a current timestamp."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Check SQL tenant table and configured cache",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/ready"
+      }
+    },
+    {
+      "name": "Read one page of tenant resources (20 per page)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "X-Tenant-ID",
+            "value": "{{tenantId}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/resources"
+      }
+    },
+    {
+      "name": "Create resource within the authenticated tenant context",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "X-Tenant-ID",
+            "value": "{{tenantId}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/resources",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\":\"Example resource\"}"
+        }
+      }
+    },
+    {
+      "name": "Application health",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/up"
+      }
+    }
+  ]
+}
