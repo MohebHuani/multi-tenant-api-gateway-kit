@@ -31,7 +31,7 @@ A local SQLite and array-cache sample checked 440 scoped pages over two tenants,
 
 **Reproduce:** `php benchmarks/local-sqlite.php` measures local request handling and verifies scoped responses. Record the cache driver, DB driver, warmup and sample count when comparing results.
 
-Read [architecture](ARCHITECTURE.md), [decision record](docs/adr/0001-consistency-boundary.md), [OpenAPI](docs/openapi.yaml), [Postman requests](docs/postman.collection.json), [test instructions](docs/TESTING.md) and the [license proposal](docs/LICENSE-PROPOSAL.md). Supply tokens in a private local Postman environment. 
+Read [architecture](ARCHITECTURE.md), [decision record](docs/adr/0001-consistency-boundary.md), [OpenAPI](docs/openapi.yaml), [Postman requests](docs/postman.collection.json), [test instructions](docs/TESTING.md) and the [MIT license](LICENSE). Supply tokens in a private local Postman environment.
 
 ## Verified engineering evidence — 28 November 2026
 
@@ -39,4 +39,8 @@ The private hosted [CI run](https://github.com/MohebHuani/multi-tenant-api-gatew
 
 Four independent processes submitted 160 quota middleware requests; exactly 60 accepted and 20 throttled per tenant. This is a shared quota test, not an HTTP load test.
 
-Closure branch adds malformed/failed Redis admission handling and five local regressions (16 tests / 155 assertions, 76/81 statements = 93.83%), a failed-job migration, plus real Redis expiry, cached-role revocation and connection-refusal checks. Hosted validation of these changes is pending. See [acceptance scope](docs/ACCEPTANCE.md). No production deployment, CD pipeline, independent penetration test or universal security guarantee is claimed.
+Closure branch adds malformed/failed Redis admission handling and five local regressions (16 tests / 155 assertions, 76/81 statements = 93.83%), a failed-job migration, plus real Redis expiry, cached-role revocation and connection-refusal checks. Hosted validation passed on the V8 closure commit; see the V8 acceptance record. See [acceptance scope](docs/ACCEPTANCE.md). No production deployment, CD pipeline, independent penetration test or universal security guarantee is claimed.
+
+## V8 verified acceptance
+
+[Manual CI run 46194477325](https://github.com/MohebHuani/multi-tenant-api-gateway-kit/actions/runs/46194477325) completed successfully on 28 November 2026 at the exact V8 commit. Each of SQLite and MySQL passed 16 tests / 155 assertions. The real Redis, isolated image build and strict Trivy HIGH/CRITICAL gates passed at the run date. See [acceptance record](docs/ACCEPTANCE.md) for evidence limitations and scope. This is a personal engineering reference, not a deployed production service.
